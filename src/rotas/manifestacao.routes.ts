@@ -7,6 +7,5 @@ const manifestacaoController = new ManifestacaoController();
 manifestacaoRouter.get("/manifestacao", manifestacaoController.listar);
 manifestacaoRouter.post("/manifestacao", manifestacaoController.cadastrar);
 manifestacaoRouter.delete("/manifestacao/:id", manifestacaoController.deletar);
-manifestacaoRouter.put("/manifestacao", manifestacaoController.atualizar);
 
 export default manifestacaoRouter;

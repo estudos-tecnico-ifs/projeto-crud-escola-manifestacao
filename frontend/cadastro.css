@@ -4,7 +4,7 @@ dialog::backdrop {
 }
 
 /* Caixa principal do dialog */
-#dlg-cadastro {
+#dlg-cadastro, #dlg-atualizar {
   border: none;
   border-radius: 12px;
   padding: 24px;
@@ -14,7 +14,7 @@ dialog::backdrop {
 }
 
 /* Cabeçalho */
-#dlg-cadastro h2 {
+#dlg-cadastro h2, #dlg-atualizar h2 {
   margin-top: 0;
   margin-bottom: 16px;
   font-size: 1.3rem;
@@ -23,14 +23,14 @@ dialog::backdrop {
 }
 
 /* Campos */
-#form-cadastro label {
+#form-cadastro label, #form-atualizar label {
   display: block;
   margin-bottom: 12px;
   font-weight: 500;
   color: #374151;
 }
 
-#form-cadastro input {
+#form-cadastro input, #form-atualizar input {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid #d1d5db;
@@ -39,13 +39,13 @@ dialog::backdrop {
   outline: none;
 }
 
-#form-cadastro input:focus {
+#form-cadastro input:focus, #form-atualizar input:focus {
   border-color: #6366f1;
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
 }
 
 /* Botões */
-#form-cadastro button {
+#form-cadastro button, #form-atualizar button {
   border: none;
   border-radius: 8px;
   padding: 10px 16px;
@@ -60,6 +60,15 @@ dialog::backdrop {
 }
 
 #btn-salvar:hover {
+  background: #15803d;
+}
+
+#btn-atualizar {
+  background: #16a34a;
+  color: white;
+}
+
+#btn-atualizar:hover {
   background: #15803d;
 }
 

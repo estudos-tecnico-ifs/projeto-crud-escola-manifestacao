@@ -16,6 +16,36 @@
       --shadow:0 8px 24px rgba(0,0,0,.10);
       --green:#16a34a; --green-ghost:#eaf8ef; --danger:#dc2626; --white:#fff;
     }
+    .btn-manifestacao {
+  display: inline-block;
+  width: 100%;
+  text-align: center;
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, #7c6ae6, #6a58d0);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(124, 106, 230, 0.25);
+}
+
+.btn-manifestacao:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 4px 12px rgba(124, 106, 230, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-manifestacao:active {
+  transform: scale(0.98);
+}
+
+.btn-manifestacao:focus {
+  outline: 2px solid rgba(124, 106, 230, 0.4);
+  outline-offset: 2px;
+}
     *{box-sizing:border-box}
     body{
       margin:0;min-height:100vh;color:var(--ink);
@@ -69,6 +99,7 @@
 .search input:focus{border-color:#c7d2fe;box-shadow:0 0 0 4px rgba(99,102,241,.15);}
   </style>
 <link rel="stylesheet" type="text/css" href="cadastro.css">
+<link rel="stylesheet" type="text/css" href="manifestacao.css">
 </head>
 <body>
   <div class="layout">
@@ -144,7 +175,8 @@
           </p>
         </div>
         <div class="card__actions">
-          <button class="btn-link btn-link--primary" data-id="${e.id_escola}" data-action="manifestacao">Manifestação</button>
+          <button data-id="${e.id_escola}" data-nome="${e.nome}" class="btn btn-manifestacao" type="button" aria-label="Manifestacao">Denúncia</button>
+          <button class="btn btn--info btn-atual" type="button" aria-label="Atualizar escola">Atualizar</button>
           <button class="btn btn--danger btn-del" type="button" aria-label="Deletar escola">Deletar</button>
         </div>
       </article>
@@ -200,13 +232,48 @@
         if (!confirma) return;
 
         try {
-          await axios.delete(`${API_BASE}/${id}`);
+          await axios.delete(`${API_BASE}/escolas/${id}`);
           alert('Escola deletada com sucesso.');
-          await carregarEscolas(); // recarrega a lista
+          renderCards(); // recarrega a lista
         } catch (err) {
           console.error(err);
           alert('Erro ao deletar escola.');
         }
+      });
+      });
+      const botoesAtualizar = container.querySelectorAll('.btn-atual');
+
+      botoesAtualizar.forEach(btn => {
+      btn.addEventListener('click', async () => {
+      const id = btn.dataset.id || btn.closest('article')?.querySelector('[data-id]')?.dataset.id;
+
+        if (!id) {
+          alert('ID da escola não encontrado.');
+          return;
+        }
+
+        try {
+            const { data } = await axios.get(`${API_BASE}/escolas/${id}`);
+            atualizarform(data);
+        } catch (err) {
+          console.error(err);
+        }
+      });
+    });
+    const botoesDenuncia = container.querySelectorAll('.btn-manifestacao');
+
+      botoesDenuncia.forEach(btn => {
+      btn.addEventListener('click', async () => {
+      const id = btn.dataset.id || btn.closest('article')?.querySelector('[data-id]')?.dataset.id;
+      const nome = btn.dataset.nome || btn.closest('article')?.querySelector('[data-nome]')?.dataset.nome;
+      
+      if (!id) {
+        alert('ID da escola não encontrado.');
+        return;
+      }
+
+      manifestacaoForm(id, nome);
+        
       });
     });
     
@@ -297,8 +364,8 @@
 
     const payload = {
       nome:       document.getElementById('nome').value.trim(),
-      codigo_mec: document.getElementById('codigo_mec').value.trim() || null,
-      cidade:     document.getElementById('cidade').value.trim() || null
+      codigo_mec: parseInt(document.getElementById('codigo_mec').value.trim() || null),
+      municipio:     document.getElementById('cidade').value.trim() || null
     };
 
     if (!payload.nome) {
@@ -307,7 +374,7 @@
     }
 
     try {
-      await axios.post(API_BASE, payload);
+      await axios.post(API_BASE+'/escolas', payload);
       alert('Escola cadastrada com sucesso.');
       dlgCadastro.close();
       // Aqui no futuro chamaremos a função de recarregar a lista.
@@ -316,6 +383,137 @@
       alert('Não foi possível cadastrar. Verifique a API.');
     }
   });
+</script>
+
+<dialog id="dlg-atualizar">
+  <form id="form-atualizar" method="dialog">
+    <h2>Atualizar Escola</h2>
+
+    <label>
+      <span>Nome*</span><br>
+      <input id="nome_a" name="nome" type="text" required>
+    </label>
+    <br>
+
+    <label>
+      <span>Código MEC</span><br>
+      <input id="codigo_mec_a" name="codigo_mec" type="text">
+    </label>
+    <br>
+
+    <label>
+      <span>Cidade</span><br>
+      <input id="cidade_a" name="cidade" type="text">
+    </label>
+    <br>
+
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button type="submit" id="btn-atualizar">Atualizar</button>
+      <button type="button" id="btn-cancelar">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-manifestacao" class="dlg">
+  <form id="form-manifestacao" method="dialog" class="dlg__form">
+    <!-- Cabeçalho -->
+    <header class="dlg__header">
+      <h2 id="dlg-escola-nome" class="dlg__title">Nome da Escola</h2>
+    </header>
+
+    <!-- Campo oculto para o ID da escola -->
+    <input type="hidden" id="escola-id" name="escolaId" />
+
+    <!-- Descrição -->
+    <label for="descricao" class="dlg__label">Descrição da manifestação</label>
+    <textarea id="descricao" name="descricao" class="dlg__textarea" rows="6" placeholder="Descreva a manifestação..." required></textarea>
+
+    <!-- Rodapé -->
+    <footer class="dlg__footer">
+      <button type="button" class="btn btn--ghost" onclick="closeManifestacaoDialog()">Cancelar</button>
+      <button type="submit" class="btn btn--primary">Enviar</button>
+    </footer>
+  </form>
+</dialog>
+<script>
+
+  function atualizarform(data) {
+      const dlgAtualizar = document.getElementById('dlg-atualizar');
+      const form        = document.getElementById('form-atualizar');
+      const btnCancelar = document.getElementById('btn-cancelar');
+
+      
+      form.reset();
+
+      document.getElementById('nome_a').value = data.nome
+      document.getElementById('codigo_mec_a').value = data.codigo_mec
+      document.getElementById('cidade_a').value = data.municipio
+
+      dlgAtualizar.showModal();
+
+        form?.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+
+        const payload = {
+          nome:       document.getElementById('nome_a').value.trim(),
+          codigo_mec: parseInt(document.getElementById('codigo_mec_a').value.trim() || null),
+          municipio:     document.getElementById('cidade_a').value.trim() || null
+        };
+
+        if (!payload.nome) {
+          alert('Informe o nome da escola.');
+          return;
+        }
+
+        try {
+          await axios.put(`${API_BASE}/escolas/${data.id_escola}`, payload);
+          alert('Escola atualizada com sucesso.');
+          dlgAtualizar.close();
+          // Aqui no futuro chamaremos a função de recarregar a lista.
+        } catch (err) {
+          console.error(err);
+          alert('Não foi possível cadastrar. Verifique a API.');
+        }
+      });
+  }
+
+  function manifestacaoForm(id, nome) {
+      const dlgManifestacao = document.getElementById('dlg-manifestacao');
+      const form        = document.getElementById('form-manifestacao');
+      const btnCancelar = document.getElementById('btn-cancelar');
+
+      
+      form.reset();
+
+      document.getElementById('escola-id').value = id
+      document.getElementById('dlg-escola-nome').innerHTML = nome
+
+      dlgManifestacao.showModal();
+
+        form?.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+
+        const payload = {
+          id_escola:       parseInt(document.getElementById('escola-id').value.trim()),
+          descricao: document.getElementById('descricao').value.trim() || null,
+        };
+
+        if (!payload.descricao) {
+          alert('Deve ser feito uma descrição do caso.');
+          return;
+        }
+
+        try {
+          await axios.post(`${API_BASE}/manifestacao/`, payload);
+          alert('Denuncia enviada com sucesso.');
+          dlgManifestacao.close();
+          // Aqui no futuro chamaremos a função de recarregar a lista.
+        } catch (err) {
+          console.error(err);
+          alert('Não foi possível cadastrar. Verifique a API.');
+        }
+      });
+  }
 </script>
 </body>
 </html>
